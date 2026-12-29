@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaip pildyti kasos knygą</title>
+<style>
+body { max-width: 1500px; margin: 0 auto; padding: 16px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #000; background: #fff; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; margin-top: 32px; }
+
+/* No JavaScript: message-app previews block it. These hidden radio buttons remember the chosen column. */
+.pick { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+
+.key { display: inline-block; padding: 2px 8px; margin: 0 6px 6px 0; border: 1px solid #000; }
+.fill { background: #ffe97a; }
+.maybe { background: #cfe5ff; }
+.no { background: #eee; }
+
+.scroll { overflow-x: auto; }
+.book { border-collapse: collapse; width: 100%; min-width: 1240px; font-size: 12px; line-height: 1.25; }
+.book th, .book td { border: 1px solid #000; padding: 0; text-align: center; font-weight: normal; }
+.book label { display: block; padding: 5px 3px; cursor: pointer; }
+.book .g { padding: 4px 3px; }
+.book td { color: #00c; }
+.book .main td { font-weight: bold; }
+.book .spare { min-width: 44px; }
+.book .nr label { padding: 10px 3px; font-size: 14px; font-weight: bold; text-decoration: underline; }
+
+@media (min-width: 1000px) and (max-width: 1450px) {
+.book { font-size: 10.5px; min-width: 0; }
+.book label { padding: 5px 1px; }
+.book .g { padding: 4px 1px; }
+.book .spare { min-width: 24px; }
+}
+
+/* All explanations share one grid cell, so the page does not jump when another one is shown. */
+.panels { display: grid; max-width: 1000px; box-sizing: border-box; margin-top: 8px; border: 2px solid #000; }
+.p { grid-area: 1 / 1; min-width: 0; padding: 10px 12px; visibility: hidden; }
+.hint { visibility: visible; }
+.p h4 { margin: 0 0 4px; font-size: 16px; }
+.p p, .more p { margin: 0 0 6px; }
+.p { font-size: 15px; line-height: 1.4; }
+
+.check, .cut { max-width: 420px; box-sizing: border-box; border: 1px solid #000; font-family: "Courier New", monospace; font-size: 14px; line-height: 1.35; }
+.check { padding: 10px; }
+.check > p { margin: 8px 0; text-align: center; }
+.part { border-top: 1px dashed #000; }
+.line { display: flex; justify-content: space-between; padding: 3px 4px; }
+.v { white-space: nowrap; padding-left: 6px; }
+.box { display: inline-block; min-width: 22px; padding: 1px 3px; border: 1px solid #000; background: #fff; font-family: Arial, sans-serif; font-size: 13px; text-align: center; }
+.red { background: #ffb3b3; outline: 2px solid #d00; outline-offset: -2px; }
+summary { display: block; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.more { padding: 8px; border: 2px solid #d00; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.4; }
+
+.list { padding-left: 20px; }
+.list li { margin-bottom: 6px; }
+
+#c1:checked ~ div .k1,
+#c2:checked ~ div .k2,
+#c3:checked ~ div .k3,
+#c4:checked ~ div .k4,
+#c5:checked ~ div .k5,
+#c6:checked ~ div .k6,
+#c7:checked ~ div .k7,
+#c8:checked ~ div .k8,
+#c9:checked ~ div .k9,
+#c10:checked ~ div .k10,
+#c11:checked ~ div .k11,
+#c12:checked ~ div .k12,
+#c13:checked ~ div .k13,
+#c14:checked ~ div .k14,
+#c15:checked ~ div .k15,
+#c16:checked ~ div .k16,
+#c17:checked ~ div .k17,
+#c18:checked ~ div .k18,
+#c19:checked ~ div .k19,
+#c20:checked ~ div .k20,
+#c21:checked ~ div .k21,
+#c22:checked ~ div .k22,
+#c23:checked ~ div .k23,
+#c24:checked ~ div .k24 { background: #ffb3b3; outline: 2px solid #d00; outline-offset: -2px; }
+#c1:checked ~ div .p1,
+#c2:checked ~ div .p2,
+#c3:checked ~ div .p3,
+#c4:checked ~ div .p4,
+#c5:checked ~ div .p5,
+#c6:checked ~ div .p6,
+#c7:checked ~ div .p7,
+#c8:checked ~ div .p8,
+#c9:checked ~ div .p9,
+#c10:checked ~ div .p10,
+#c11:checked ~ div .p11,
+#c12:checked ~ div .p12,
+#c13:checked ~ div .p13,
+#c14:checked ~ div .p14,
+#c15:checked ~ div .p15,
+#c16:checked ~ div .p16,
+#c17:checked ~ div .p17,
+#c18:checked ~ div .p18,
+#c19:checked ~ div .p19,
+#c20:checked ~ div .p20,
+#c21:checked ~ div .p21,
+#c22:checked ~ div .p22,
+#c23:checked ~ div .p23,
+#c24:checked ~ div .p24 { visibility: visible; }
+#c1:checked ~ div .hint,
+#c2:checked ~ div .hint,
+#c3:checked ~ div .hint,
+#c4:checked ~ div .hint,
+#c5:checked ~ div .hint,
+#c6:checked ~ div .hint,
+#c7:checked ~ div .hint,
+#c8:checked ~ div .hint,
+#c9:checked ~ div .hint,
+#c10:checked ~ div .hint,
+#c11:checked ~ div .hint,
+#c12:checked ~ div .hint,
+#c13:checked ~ div .hint,
+#c14:checked ~ div .hint,
+#c15:checked ~ div .hint,
+#c16:checked ~ div .hint,
+#c17:checked ~ div .hint,
+#c18:checked ~ div .hint,
+#c19:checked ~ div .hint,
+#c20:checked ~ div .hint,
+#c21:checked ~ div .hint,
+#c22:checked ~ div .hint,
+#c23:checked ~ div .hint,
+#c24:checked ~ div .hint { visibility: hidden; }
+
+@media print { .panels { display: none; } }
+</style>
+</head>
+<body>
+<input class="pick" type="radio" name="c" id="c1" aria-label="1 stulpelis. Data">
+<input class="pick" type="radio" name="c" id="c2" aria-label="2 stulpelis. Dienos („Z“) ataskaitos Nr.">
+<input class="pick" type="radio" name="c" id="c3" aria-label="3 stulpelis. Bendrųjų įplaukų skaitiklių („GT“) rodmenys">
+<input class="pick" type="radio" name="c" id="c4" aria-label="4 stulpelis. Dienos įplaukos: visos">
+<input class="pick" type="radio" name="c" id="c5" aria-label="5 stulpelis. Iš jų grynaisiais pinigais">
+<input class="pick" type="radio" name="c" id="c6" aria-label="6 stulpelis. Iš jų be grynųjų pinigų">
+<input class="pick" type="radio" name="c" id="c7" aria-label="7 stulpelis. Išmokėta už grąžintas prekes ir ištaisyta klaidų">
+<input class="pick" type="radio" name="c" id="c8" aria-label="8 stulpelis. Išmokėta už supirktas prekes">
+<input class="pick" type="radio" name="c" id="c9" aria-label="9 stulpelis. Atsarginis stulpelis">
+<input class="pick" type="radio" name="c" id="c10" aria-label="10 stulpelis. PVM apmokestinta suma su mokesčiu">
+<input class="pick" type="radio" name="c" id="c11" aria-label="11 stulpelis. PVM mokesčio suma">
+<input class="pick" type="radio" name="c" id="c12" aria-label="12 stulpelis. Kitas PVM tarifas: suma su mokesčiu">
+<input class="pick" type="radio" name="c" id="c13" aria-label="13 stulpelis. Kitas PVM tarifas: mokesčio suma">
+<input class="pick" type="radio" name="c" id="c14" aria-label="14 stulpelis. Kitas PVM tarifas: suma su mokesčiu">
+<input class="pick" type="radio" name="c" id="c15" aria-label="15 stulpelis. Kitas PVM tarifas: mokesčio suma">
+<input class="pick" type="radio" name="c" id="c16" aria-label="16 stulpelis. PVM neapmokestintų įplaukų suma">
+<input class="pick" type="radio" name="c" id="c17" aria-label="17 stulpelis. Atsarginis stulpelis">
+<input class="pick" type="radio" name="c" id="c18" aria-label="18 stulpelis. Atsarginis stulpelis">
+<input class="pick" type="radio" name="c" id="c19" aria-label="19 stulpelis. Realizacijai nepriskiriamų įplaukų suma">
+<input class="pick" type="radio" name="c" id="c20" aria-label="20 stulpelis. Ankstesnis likutis + įdėta dienos pradžioje">
+<input class="pick" type="radio" name="c" id="c21" aria-label="21 stulpelis. Inkasuota">
+<input class="pick" type="radio" name="c" id="c22" aria-label="22 stulpelis. Likutis">
+<input class="pick" type="radio" name="c" id="c23" aria-label="23 stulpelis. Pinigus atidaviau (parašas)">
+<input class="pick" type="radio" name="c" id="c24" aria-label="24 stulpelis. Įrašą patikrinau / Pinigus priėmiau (parašas)">
+<div>
+<h1>Kaip pildyti kasos knygą</h1>
+<ul>
+<li>Paspauskite <b>stulpelio numerį knygoje</b> – paaiškinimas atsiras po lentele.</li>
+<li>Paspauskite <b>geltoną čekio eilutę</b> – paaiškinimas atsivers po ja.</li>
+</ul>
+<p><b>Čekis ir visi skaičiai yra išgalvoti. Tai tik pavyzdys.</b></p>
+
+<h2>Kasos knyga</h2>
+<p><span class="key fill">Pildyti visada</span><span class="key maybe">Pildyti, jei buvo grąžinimų ar klaidų</span><span class="key no">Įprastai nepildyti</span></p>
+<p>Eilutė Nr. 48 užpildyta pagal žemiau esantį čekį. Jei lentelė netelpa ekrane, slinkite ją į šoną.</p>
+
+<div class="scroll">
+<table class="book">
+<thead>
+<tr><th class="fill k1" rowspan="2"><label for="c1">Data</label></th><th class="fill k2" rowspan="2"><label for="c2">Dienos („Z“) ataskaitos Nr.</label></th><th class="fill k3" colspan="2" rowspan="2"><label for="c3">Bendrųjų įplaukų skaitiklių („GT“) rodmenys (Eur)</label></th><th class="g" colspan="6">Dienos įplaukos (Eur)</th><th class="g" colspan="4">Išmokėta suma (Eur)</th><th class="no k9 spare" colspan="2" rowspan="2"><label for="c9">&nbsp;</label></th><th class="g" colspan="4">____ proc. PVM apmokestinta įplaukų suma</th><th class="g" colspan="4">____ proc. PVM apmokestinta įplaukų suma</th><th class="g" colspan="4">____ proc. PVM apmokestinta įplaukų suma</th><th class="no k16" colspan="2" rowspan="2"><label for="c16">PVM neapmokestintų įplaukų suma (Eur)</label></th><th class="no k17 spare" colspan="2" rowspan="2"><label for="c17">&nbsp;</label></th><th class="no k18 spare" colspan="2" rowspan="2"><label for="c18">&nbsp;</label></th><th class="no k19" colspan="2" rowspan="2"><label for="c19">Realizacijai nepriskiriamų įplaukų suma (Eur)</label></th><th class="g" colspan="6">Grynieji pinigai kasos aparato kasoje</th><th class="fill k23" rowspan="2"><label for="c23">Pinigus atidaviau (parašas)</label></th><th class="no k24" rowspan="2"><label for="c24">Įrašą patikrinau / Pinigus priėmiau (parašas)</label></th></tr>
+<tr><th class="fill k4" colspan="2"><label for="c4">visos</label></th><th class="fill k5" colspan="2"><label for="c5">iš jų grynaisiais pinigais</label></th><th class="fill k6" colspan="2"><label for="c6">iš jų be grynųjų pinigų (kortelėmis ir pan.)</label></th><th class="maybe k7" colspan="2"><label for="c7">už grąžintas prekes ir ištaisyta klaidų</label></th><th class="no k8" colspan="2"><label for="c8">už supirktas prekes</label></th><th class="no k10" colspan="2"><label for="c10">iš viso su mokesčiu (Eur)</label></th><th class="no k11" colspan="2"><label for="c11">mokesčio suma (Eur)</label></th><th class="no k12" colspan="2"><label for="c12">iš viso su mokesčiu (Eur)</label></th><th class="no k13" colspan="2"><label for="c13">mokesčio suma (Eur)</label></th><th class="no k14" colspan="2"><label for="c14">iš viso su mokesčiu (Eur)</label></th><th class="no k15" colspan="2"><label for="c15">mokesčio suma (Eur)</label></th><th class="fill k20" colspan="2"><label for="c20">ankstesnis likutis + įdėta dienos pradžioje (Eur)</label></th><th class="fill k21" colspan="2"><label for="c21">inkasuota (Eur)</label></th><th class="fill k22" colspan="2"><label for="c22">likutis (Eur)</label></th></tr>
+<tr class="nr"><th class="fill k1"><label for="c1">1</label></th><th class="fill k2"><label for="c2">2</label></th><th class="fill k3" colspan="2"><label for="c3">3</label></th><th class="fill k4" colspan="2"><label for="c4">4</label></th><th class="fill k5" colspan="2"><label for="c5">5</label></th><th class="fill k6" colspan="2"><label for="c6">6</label></th><th class="maybe k7" colspan="2"><label for="c7">7</label></th><th class="no k8" colspan="2"><label for="c8">8</label></th><th class="no k9" colspan="2"><label for="c9">9</label></th><th class="no k10" colspan="2"><label for="c10">10</label></th><th class="no k11" colspan="2"><label for="c11">11</label></th><th class="no k12" colspan="2"><label for="c12">12</label></th><th class="no k13" colspan="2"><label for="c13">13</label></th><th class="no k14" colspan="2"><label for="c14">14</label></th><th class="no k15" colspan="2"><label for="c15">15</label></th><th class="no k16" colspan="2"><label for="c16">16</label></th><th class="no k17" colspan="2"><label for="c17">17</label></th><th class="no k18" colspan="2"><label for="c18">18</label></th><th class="no k19" colspan="2"><label for="c19">19</label></th><th class="fill k20" colspan="2"><label for="c20">20</label></th><th class="fill k21" colspan="2"><label for="c21">21</label></th><th class="fill k22" colspan="2"><label for="c22">22</label></th><th class="fill k23"><label for="c23">23</label></th><th class="no k24"><label for="c24">24</label></th></tr>
+</thead>
+<tbody>
+<tr class="main"><td class="fill k1"><label for="c1">03.13</label></td><td class="fill k2"><label for="c2">48</label></td><td class="fill k3"><label for="c3">43569</label></td><td class="fill k3"><label for="c3">00</label></td><td class="fill k4"><label for="c4">2318</label></td><td class="fill k4"><label for="c4">60</label></td><td class="fill k5"><label for="c5">684</label></td><td class="fill k5"><label for="c5">20</label></td><td class="fill k6"><label for="c6">1634</label></td><td class="fill k6"><label for="c6">40</label></td><td class="maybe k7"><label for="c7">&nbsp;</label></td><td class="maybe k7"><label for="c7">&nbsp;</label></td><td class="no k8"><label for="c8">&nbsp;</label></td><td class="no k8"><label for="c8">&nbsp;</label></td><td class="no k9"><label for="c9">&nbsp;</label></td><td class="no k9"><label for="c9">&nbsp;</label></td><td class="no k10"><label for="c10">&nbsp;</label></td><td class="no k10"><label for="c10">&nbsp;</label></td><td class="no k11"><label for="c11">&nbsp;</label></td><td class="no k11"><label for="c11">&nbsp;</label></td><td class="no k12"><label for="c12">&nbsp;</label></td><td class="no k12"><label for="c12">&nbsp;</label></td><td class="no k13"><label for="c13">&nbsp;</label></td><td class="no k13"><label for="c13">&nbsp;</label></td><td class="no k14"><label for="c14">&nbsp;</label></td><td class="no k14"><label for="c14">&nbsp;</label></td><td class="no k15"><label for="c15">&nbsp;</label></td><td class="no k15"><label for="c15">&nbsp;</label></td><td class="no k16"><label for="c16">&nbsp;</label></td><td class="no k16"><label for="c16">&nbsp;</label></td><td class="no k17"><label for="c17">&nbsp;</label></td><td class="no k17"><label for="c17">&nbsp;</label></td><td class="no k18"><label for="c18">&nbsp;</label></td><td class="no k18"><label for="c18">&nbsp;</label></td><td class="no k19"><label for="c19">&nbsp;</label></td><td class="no k19"><label for="c19">&nbsp;</label></td><td class="fill k20"><label for="c20">100</label></td><td class="fill k20"><label for="c20">00</label></td><td class="fill k21"><label for="c21">684</label></td><td class="fill k21"><label for="c21">20</label></td><td class="fill k22"><label for="c22">100</label></td><td class="fill k22"><label for="c22">00</label></td><td class="fill k23"><label for="c23"><i>parašas</i></label></td><td class="no k24"><label for="c24">&nbsp;</label></td></tr>
+<tr><td class="k1"><label for="c1">&nbsp;</label></td><td class="k2"><label for="c2">&nbsp;</label></td><td class="k3"><label for="c3">&nbsp;</label></td><td class="k3"><label for="c3">&nbsp;</label></td><td class="k4"><label for="c4">&nbsp;</label></td><td class="k4"><label for="c4">&nbsp;</label></td><td class="k5"><label for="c5">&nbsp;</label></td><td class="k5"><label for="c5">&nbsp;</label></td><td class="k6"><label for="c6">&nbsp;</label></td><td class="k6"><label for="c6">&nbsp;</label></td><td class="k7"><label for="c7">&nbsp;</label></td><td class="k7"><label for="c7">&nbsp;</label></td><td class="k8"><label for="c8">&nbsp;</label></td><td class="k8"><label for="c8">&nbsp;</label></td><td class="k9"><label for="c9">&nbsp;</label></td><td class="k9"><label for="c9">&nbsp;</label></td><td class="k10"><label for="c10">&nbsp;</label></td><td class="k10"><label for="c10">&nbsp;</label></td><td class="k11"><label for="c11">&nbsp;</label></td><td class="k11"><label for="c11">&nbsp;</label></td><td class="k12"><label for="c12">&nbsp;</label></td><td class="k12"><label for="c12">&nbsp;</label></td><td class="k13"><label for="c13">&nbsp;</label></td><td class="k13"><label for="c13">&nbsp;</label></td><td class="k14"><label for="c14">&nbsp;</label></td><td class="k14"><label for="c14">&nbsp;</label></td><td class="k15"><label for="c15">&nbsp;</label></td><td class="k15"><label for="c15">&nbsp;</label></td><td class="k16"><label for="c16">&nbsp;</label></td><td class="k16"><label for="c16">&nbsp;</label></td><td class="k17"><label for="c17">&nbsp;</label></td><td class="k17"><label for="c17">&nbsp;</label></td><td class="k18"><label for="c18">&nbsp;</label></td><td class="k18"><label for="c18">&nbsp;</label></td><td class="k19"><label for="c19">&nbsp;</label></td><td class="k19"><label for="c19">&nbsp;</label></td><td class="k20"><label for="c20">&nbsp;</label></td><td class="k20"><label for="c20">&nbsp;</label></td><td class="k21"><label for="c21">&nbsp;</label></td><td class="k21"><label for="c21">&nbsp;</label></td><td class="k22"><label for="c22">&nbsp;</label></td><td class="k22"><label for="c22">&nbsp;</label></td><td class="k23"><label for="c23">&nbsp;</label></td><td class="k24"><label for="c24">&nbsp;</label></td></tr>
+</tbody>
+</table>
+</div>
+<div class="panels">
+<div class="p hint"><p>Paspauskite stulpelio numerį lentelėje. Paaiškinimas atsiras čia.</p></div>
+<div class="p p1"><h4>1 stulpelis. Data</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Mėnuo ir diena, kada Z ataskaita uždaryta. Jei uždaryta po vidurnakčio, rašoma jau nauja diena.</p><p><b>Pavyzdys:</b> 03.13</p><p><b>Kur čekyje:</b> Data čekio apačioje, po kvito numerio. Ne „Pradžios data“.</p><div class="cut"><div class="line"><span>Kvitas Nr. 1204</span><span class="v"></span></div><div class="line red"><span>2027-03-13</span><span class="v">00:14:06</span></div><div class="line"><span>EKA Nr.:</span><span class="v">CR-000000000</span></div></div></div>
+<div class="p p2"><h4>2 stulpelis. Dienos („Z“) ataskaitos Nr.</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Z ataskaitos numeris.</p><p><b>Pavyzdys:</b> 48</p><p><b>Kur čekyje:</b> Čekio viršuje, „Dienos fiskalinė ataskaita Nr.“</p><div class="cut"><div class="line red"><span><b>DIENOS FISKALINĖ ATASKAITA</b></span><span class="v"><b>Nr. 48</b></span></div><div class="line"><span>Pardavimų sumos pagal mokesčius:</span></div></div></div>
+<div class="p p3"><h4>3 stulpelis. Bendrųjų įplaukų skaitiklių („GT“) rodmenys</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Visų pardavimų suma nuo kasos aparato naudojimo pradžios. Tai ne dienos suma.</p><p><b>Pavyzdys:</b> 43569,00</p><p><b>Patikrinkite:</b> ankstesnės dienos 3 stulpelis + šios dienos 4 stulpelis = šios dienos 3 stulpelis (pavyzdžiui, 41250,40 + 2318,60 = 43569,00)</p><p><b>Kur čekyje:</b> „Bendra pardavimų suma“</p><div class="cut"><div class="line"><span>Dienos pardavimų PVM suma</span><span class="v">402.40</span></div><div class="line red"><span>Bendra pardavimų suma</span><span class="v">43569.00</span></div><div class="line"><span>Bendra mokesčių suma</span><span class="v">7561.56</span></div></div></div>
+<div class="p p4"><h4>4 stulpelis. Dienos įplaukos: visos</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Visa dienos pardavimų suma: grynieji ir kortelės kartu.</p><p><b>Pavyzdys:</b> 2318,60</p><p><b>Patikrinkite:</b> 5 stulpelis + 6 stulpelis = 4 stulpelis (684,20 + 1634,40 = 2318,60)</p><p><b>Kur čekyje:</b> „Dienos pardavimų suma“</p><div class="cut"><div class="line"><span>&nbsp; Su PVM</span><span class="v">520.20</span></div><div class="line red"><span>Dienos pardavimų suma</span><span class="v">2318.60</span></div><div class="line"><span>Dienos pardavimų PVM suma</span><span class="v">402.40</span></div></div></div>
+<div class="p p5"><h4>5 stulpelis. Iš jų grynaisiais pinigais</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Kiek pirkėjai sumokėjo grynaisiais.</p><p><b>Pavyzdys:</b> 684,20</p><p><b>Kur čekyje:</b> Dalyje „Apmokėjimo būdai“, eilutė „Sumokėta grynais“</p><div class="cut"><div class="line"><span>Apmokėjimo būdai:</span></div><div class="line red"><span>Sumokėta grynais</span><span class="v">684.20</span></div><div class="line"><span>Kreditas Nr1</span><span class="v">1584.40</span></div></div></div>
+<div class="p p6"><h4>6 stulpelis. Iš jų be grynųjų pinigų</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Kiek sumokėta kortelėmis ir kitais būdais.</p><p><b>Pavyzdys:</b> 1634,40</p><p><b>Patikrinkite:</b> visos „Kreditas“ eilutės kartu = 6 stulpelis (1584,40 + 50,00 = 1634,40)</p><p><b>Kur čekyje:</b> „Kiti mokėjimo būdai“</p><div class="cut"><div class="line"><span>Kreditas Nr4</span><span class="v">50.00</span></div><div class="line red"><span>Kiti mokėjimo būdai</span><span class="v">1634.40</span></div><div class="line"><span>Fiskalinių kvitų skaičius</span><span class="v">54</span></div></div></div>
+<div class="p p7"><h4>7 stulpelis. Išmokėta už grąžintas prekes ir ištaisyta klaidų</h4><p>Pildyti, jei buvo grąžinimų ar klaidų.</p><p><b>Ką rašyti:</b> Pirkėjams grąžinta suma. Iš 4 stulpelio jos neatimkite. Jei grąžinote grynaisiais, kaip įrašyti, pasitikslinkite su buhalteriu.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje grąžinimų nėra.</p></div>
+<div class="p p8"><h4>8 stulpelis. Išmokėta už supirktas prekes</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Suma, iš kasos išmokėta superkant prekes. Jei nesuperkate, palikite tuščią.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje supirkimų nėra.</p></div>
+<div class="p p9"><h4>9 stulpelis. Atsarginis stulpelis</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Nieko, nebent buhalteris nurodė kitaip.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+<div class="p p10"><h4>10 stulpelis. PVM apmokestinta suma su mokesčiu</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris. Antraštėje įrašykite tarifą (pvz., 21), o čia – sumą su PVM.</p><p><b>Pavyzdys:</b> tuščia. Jei pildytumėte: 1798,40 + 520,20 = 2318,60</p><p><b>Kur čekyje:</b> „Pardavimų sumos pagal mokesčius“. To paties tarifo eilutės sudedamos.</p><div class="cut"><div class="line red"><span>&nbsp; Su PVM</span><span class="v">1798.40</span></div><div class="line red"><span>&nbsp; Su PVM</span><span class="v">520.20</span></div></div></div>
+<div class="p p11"><h4>11 stulpelis. PVM mokesčio suma</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris. Čia rašoma PVM suma.</p><p><b>Pavyzdys:</b> tuščia. Jei pildytumėte: 312,12 + 90,28 = 402,40</p><p><b>Kur čekyje:</b> „Pardavimų sumos pagal mokesčius“. To paties tarifo eilutės sudedamos.</p><div class="cut"><div class="line red"><span>&nbsp; PVM</span><span class="v">312.12</span></div><div class="line red"><span>&nbsp; PVM</span><span class="v">90.28</span></div></div></div>
+<div class="p p12"><h4>12 stulpelis. Kitas PVM tarifas: suma su mokesčiu</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris ir parduodate kitu PVM tarifu.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje kito tarifo nėra.</p></div>
+<div class="p p13"><h4>13 stulpelis. Kitas PVM tarifas: mokesčio suma</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris ir parduodate kitu PVM tarifu.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje kito tarifo nėra.</p></div>
+<div class="p p14"><h4>14 stulpelis. Kitas PVM tarifas: suma su mokesčiu</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris ir parduodate kitu PVM tarifu.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje kito tarifo nėra.</p></div>
+<div class="p p15"><h4>15 stulpelis. Kitas PVM tarifas: mokesčio suma</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pildykite tik jei to prašo buhalteris ir parduodate kitu PVM tarifu.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje kito tarifo nėra.</p></div>
+<div class="p p16"><h4>16 stulpelis. PVM neapmokestintų įplaukų suma</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Pardavimai, kuriems PVM netaikomas. Jei tokių nėra, palikite tuščią.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Šiame čekyje tokių pardavimų nėra.</p></div>
+<div class="p p17"><h4>17 stulpelis. Atsarginis stulpelis</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Nieko, nebent buhalteris nurodė kitaip.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+<div class="p p18"><h4>18 stulpelis. Atsarginis stulpelis</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Nieko, nebent buhalteris nurodė kitaip.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+<div class="p p19"><h4>19 stulpelis. Realizacijai nepriskiriamų įplaukų suma</h4><p>Įprastai nepildyti.</p><p><b>Ką rašyti:</b> Gauti pinigai, kurie nėra pardavimas. Įprastą dieną palikite tuščią.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+<div class="p p20"><h4>20 stulpelis. Ankstesnis likutis + įdėta dienos pradžioje</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Kiek grynųjų buvo stalčiuje dienos pradžioje.</p><p><b>Pavyzdys:</b> 100,00</p><p><b>Kur čekyje:</b> „Įdėjimas“</p><div class="cut"><div class="line"><span>Pinigai stalčiuje EUR:</span></div><div class="line red"><span>Įdėjimas</span><span class="v">+ 100.00</span></div><div class="line"><span>Išėmimas</span><span class="v">- 684.20</span></div></div></div>
+<div class="p p21"><h4>21 stulpelis. Inkasuota</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Kiek grynųjų išimta iš stalčiaus dienos pabaigoje.</p><p><b>Pavyzdys:</b> 684,20</p><p><b>Kur čekyje:</b> „Išėmimas“</p><div class="cut"><div class="line"><span>Įdėjimas</span><span class="v">+ 100.00</span></div><div class="line red"><span>Išėmimas</span><span class="v">- 684.20</span></div><div class="line"><span>Sumokėta grynais</span><span class="v">+ 684.20</span></div></div></div>
+<div class="p p22"><h4>22 stulpelis. Likutis</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Kiek grynųjų liko stalčiuje. Turi sutapti su suskaičiuotais pinigais.</p><p><b>Pavyzdys:</b> 100,00</p><p><b>Patikrinkite:</b> 20 stulpelis + 5 stulpelis − 21 stulpelis = 22 stulpelis (100,00 + 684,20 − 684,20 = 100,00)</p><p><b>Kur čekyje:</b> „Likutis“</p><div class="cut"><div class="line"><span>Sumokėta grynais</span><span class="v">+ 684.20</span></div><div class="line red"><span>Likutis</span><span class="v">+ 100.00</span></div><div class="line"><span>Apmokėjimo būdai:</span></div></div></div>
+<div class="p p23"><h4>23 stulpelis. Pinigus atidaviau (parašas)</h4><p>Pildyti visada.</p><p><b>Ką rašyti:</b> Pinigus atidavusio kasininko parašas.</p><p><b>Pavyzdys:</b> parašas</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+<div class="p p24"><h4>24 stulpelis. Įrašą patikrinau / Pinigus priėmiau (parašas)</h4><p>Darbuotojas nepildo. Pildo direktorius.</p><p><b>Ką rašyti:</b> Nieko. Čia pasirašo direktorius.</p><p><b>Pavyzdys:</b> tuščia</p><p><b>Kur čekyje:</b> Čekyje šio skaičiaus nėra.</p></div>
+</div>
+
+<h2>Čekis (Z ataskaita)</h2>
+<p><span class="key fill">Perrašyti į knygą</span> Skaičius langelyje rodo knygos stulpelį.</p>
+<div class="check">
+<p>UAB Pavyzdys<br>PVM mokėtojo kodas LT000000000000<br>Pavyzdžio g. 1, Vilnius</p>
+<div class="part">
+<details><summary class="fill k2"><span class="line"><span><b>DIENOS FISKALINĖ ATASKAITA</b></span><span class="v"><b>Nr. 48</b> <b class="box">2</b></span></span></summary><div class="more"><p><b>Knygoje: 2 stulpelis. Dienos („Z“) ataskaitos Nr.</b></p><p><b>Ką rašyti:</b> Z ataskaitos numeris.</p><p><b>Pavyzdys:</b> 48</p></div></details>
+</div>
+<div class="part">
+<div class="line"><span>Pardavimų sumos pagal mokesčius:</span></div>
+<div class="line"><span>A=21.00% be PVM</span><span class="v">1486.28</span></div>
+<div class="line k11"><span>&nbsp; PVM</span><span class="v">312.12</span></div>
+<div class="line k10"><span>&nbsp; Su PVM</span><span class="v">1798.40</span></div>
+<div class="line"><span>B=21.00% be PVM</span><span class="v">429.92</span></div>
+<div class="line k11"><span>&nbsp; PVM</span><span class="v">90.28</span></div>
+<div class="line k10"><span>&nbsp; Su PVM</span><span class="v">520.20</span></div>
+</div>
+<div class="part">
+<details><summary class="fill k4"><span class="line"><span>Dienos pardavimų suma</span><span class="v">2318.60 <b class="box">4</b></span></span></summary><div class="more"><p><b>Knygoje: 4 stulpelis. Dienos įplaukos: visos</b></p><p><b>Ką rašyti:</b> Visa dienos pardavimų suma: grynieji ir kortelės kartu.</p><p><b>Pavyzdys:</b> 2318,60</p><p><b>Patikrinkite:</b> 5 stulpelis + 6 stulpelis = 4 stulpelis (684,20 + 1634,40 = 2318,60)</p></div></details>
+<div class="line"><span>Dienos pardavimų PVM suma</span><span class="v">402.40</span></div>
+</div>
+<div class="part">
+<details><summary class="fill k3"><span class="line"><span>Bendra pardavimų suma</span><span class="v">43569.00 <b class="box">3</b></span></span></summary><div class="more"><p><b>Knygoje: 3 stulpelis. Bendrųjų įplaukų skaitiklių („GT“) rodmenys</b></p><p><b>Ką rašyti:</b> Visų pardavimų suma nuo kasos aparato naudojimo pradžios. Tai ne dienos suma.</p><p><b>Pavyzdys:</b> 43569,00</p><p><b>Patikrinkite:</b> ankstesnės dienos 3 stulpelis + šios dienos 4 stulpelis = šios dienos 3 stulpelis (pavyzdžiui, 41250,40 + 2318,60 = 43569,00)</p></div></details>
+<div class="line"><span>Bendra mokesčių suma</span><span class="v">7561.56</span></div>
+<div class="line"><span>Bendra supirkimų suma</span><span class="v">0.00</span></div>
+</div>
+<div class="part">
+<div class="line"><span>Pinigai stalčiuje EUR:</span></div>
+<details><summary class="fill k20"><span class="line"><span>Įdėjimas</span><span class="v">+ 100.00 <b class="box">20</b></span></span></summary><div class="more"><p><b>Knygoje: 20 stulpelis. Ankstesnis likutis + įdėta dienos pradžioje</b></p><p><b>Ką rašyti:</b> Kiek grynųjų buvo stalčiuje dienos pradžioje.</p><p><b>Pavyzdys:</b> 100,00</p></div></details>
+<details><summary class="fill k21"><span class="line"><span>Išėmimas</span><span class="v">- 684.20 <b class="box">21</b></span></span></summary><div class="more"><p><b>Knygoje: 21 stulpelis. Inkasuota</b></p><p><b>Ką rašyti:</b> Kiek grynųjų išimta iš stalčiaus dienos pabaigoje.</p><p><b>Pavyzdys:</b> 684,20</p></div></details>
+<div class="line"><span>Sumokėta grynais</span><span class="v">+ 684.20</span></div>
+<details><summary class="fill k22"><span class="line"><span>Likutis</span><span class="v">+ 100.00 <b class="box">22</b></span></span></summary><div class="more"><p><b>Knygoje: 22 stulpelis. Likutis</b></p><p><b>Ką rašyti:</b> Kiek grynųjų liko stalčiuje. Turi sutapti su suskaičiuotais pinigais.</p><p><b>Pavyzdys:</b> 100,00</p><p><b>Patikrinkite:</b> 20 stulpelis + 5 stulpelis − 21 stulpelis = 22 stulpelis (100,00 + 684,20 − 684,20 = 100,00)</p></div></details>
+</div>
+<div class="part">
+<div class="line"><span>Apmokėjimo būdai:</span></div>
+<details><summary class="fill k5"><span class="line"><span>Sumokėta grynais</span><span class="v">684.20 <b class="box">5</b></span></span></summary><div class="more"><p><b>Knygoje: 5 stulpelis. Iš jų grynaisiais pinigais</b></p><p><b>Ką rašyti:</b> Kiek pirkėjai sumokėjo grynaisiais.</p><p><b>Pavyzdys:</b> 684,20</p></div></details>
+<div class="line"><span>Kreditas Nr1</span><span class="v">1584.40</span></div>
+<div class="line"><span>Kreditas Nr4</span><span class="v">50.00</span></div>
+<details><summary class="fill k6"><span class="line"><span>Kiti mokėjimo būdai</span><span class="v">1634.40 <b class="box">6</b></span></span></summary><div class="more"><p><b>Knygoje: 6 stulpelis. Iš jų be grynųjų pinigų</b></p><p><b>Ką rašyti:</b> Kiek sumokėta kortelėmis ir kitais būdais.</p><p><b>Pavyzdys:</b> 1634,40</p><p><b>Patikrinkite:</b> visos „Kreditas“ eilutės kartu = 6 stulpelis (1584,40 + 50,00 = 1634,40)</p></div></details>
+</div>
+<div class="part">
+<div class="line"><span>Fiskalinių kvitų skaičius</span><span class="v">54</span></div>
+<div class="line"><span>Nefiskalinių kvitų skaičius</span><span class="v">11</span></div>
+<div class="line"><span>Pinigų stalčiaus atidarymai</span><span class="v">60</span></div>
+</div>
+<div class="part">
+<div class="line"><span>Z ataskaita</span><span class="v">#-/48</span></div>
+<div class="line"><span>Pradžios data:</span><span class="v">2027-03-12 09:02:11</span></div>
+<div class="line"><span>Kvitas Nr. 1204</span><span class="v"></span></div>
+<details><summary class="fill k1"><span class="line"><span>2027-03-13</span><span class="v">00:14:06 <b class="box">1</b></span></span></summary><div class="more"><p><b>Knygoje: 1 stulpelis. Data</b></p><p><b>Ką rašyti:</b> Mėnuo ir diena, kada Z ataskaita uždaryta. Jei uždaryta po vidurnakčio, rašoma jau nauja diena.</p><p><b>Pavyzdys:</b> 03.13</p></div></details>
+<div class="line"><span>EKA Nr.:</span><span class="v">CR-000000000</span></div>
+<div class="line"><span>Saugos modulio ID:</span><span class="v">SM-000000000</span></div>
+</div>
+<p><b>PAVYZDYS</b></p>
+</div>
+
+<h2>Sąrašas: laukas knygoje – kas tai čekyje</h2>
+<ul class="list">
+<li><b>1. Data</b> – data čekio apačioje, po kvito numerio (ne „Pradžios data“)</li>
+<li><b>2. Dienos („Z“) ataskaitos Nr.</b> – „Dienos fiskalinė ataskaita Nr.“</li>
+<li><b>3. Bendrųjų įplaukų skaitiklių („GT“) rodmenys</b> – „Bendra pardavimų suma“</li>
+<li><b>4. Dienos įplaukos: visos</b> – „Dienos pardavimų suma“</li>
+<li><b>5. Iš jų grynaisiais pinigais</b> – „Sumokėta grynais“</li>
+<li><b>6. Iš jų be grynųjų pinigų (kortelėmis ir pan.)</b> – „Kiti mokėjimo būdai“</li>
+<li><b>7. Už grąžintas prekes ir ištaisyta klaidų</b> – šiame čekyje nėra; pildyti tik jei buvo grąžinimų ar klaidų</li>
+<li><b>20. Ankstesnis likutis + įdėta dienos pradžioje</b> – „Įdėjimas“</li>
+<li><b>21. Inkasuota</b> – „Išėmimas“</li>
+<li><b>22. Likutis</b> – „Likutis“</li>
+<li><b>23. Pinigus atidaviau (parašas)</b> – čekyje nėra; čia pasirašote jūs</li>
+</ul>
+</div>
+</body>
+</html>
